@@ -42,7 +42,7 @@ namespace std {
 [[gnu::weak]] void * operator new(std::size_t size);
 [[gnu::weak]] void * operator new[](std::size_t size);
 
-[[gnu::weak]] void * operator new(std::size_t size, const std::nothrow_t tag) noexcept;
+[[gnu::weak]] void * operator new(std::size_t size, const std::nothrow_t& tag) noexcept;
 [[gnu::weak]] void * operator new[](std::size_t size, const std::nothrow_t& tag) noexcept;
 
 void * operator new(std::size_t size, void *place) noexcept;

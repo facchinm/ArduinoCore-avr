@@ -18,7 +18,9 @@
 #include <api/HardwareSPI.h>
 
 // SPI_HAS_TRANSACTION means SPI has beginTransaction(), endTransaction(),
-// usingInterrupt(), and SPISetting(clock, bitOrder, dataMode)
+// usingInterrupt(), and SPISetting(clock, bitOrder, dataMode).
+// api/HardwareSPI.h defines it empty, keep the historical value 1.
+#undef SPI_HAS_TRANSACTION
 #define SPI_HAS_TRANSACTION 1
 
 // SPI_HAS_NOTUSINGINTERRUPT means that SPI has notUsingInterrupt() method

@@ -252,7 +252,7 @@ int USB_Recv(uint8_t ep, void* d, int len)
 //	Recv 1 byte if ready
 int USB_Recv(uint8_t ep)
 {
-	uint8_t c;
+	uint8_t c = 0;	// always written when 1 is returned, silences -Wmaybe-uninitialized
 	if (USB_Recv(ep,&c,1) != 1)
 		return -1;
 	return c;
