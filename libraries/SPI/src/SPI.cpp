@@ -199,3 +199,34 @@ void SPIClassAVR::notUsingInterrupt(uint8_t interruptNumber)
     interruptMode = 0;
   SREG = sreg;
 }
+
+namespace {
+// arduino::HardwareSPI implementation forwarding to SPIClassAVR, see SPI.h.
+class SPIHardwareAdapter final : public arduino::HardwareSPI {
+public:
+  // HardwareSPI has a virtual destructor, whose "deleting" variant would
+  // reference ::operator delete and drag malloc()/free() into the sketch.
+  // This object is never heap allocated, so a no-op deallocator is safe.
+  static void operator delete(void *) {}
+  static void *operator new(size_t) = delete;
+
+  uint8_t transfer(uint8_t data) override { return SPIClassAVR::transfer(data); }
+  uint16_t transfer16(uint16_t data) override { return SPIClassAVR::transfer16(data); }
+  void transfer(void *buf, size_t count) override { SPIClassAVR::transfer(buf, count); }
+  void usingInterrupt(int interruptNumber) override { SPIClassAVR::usingInterrupt(interruptNumber); }
+  void notUsingInterrupt(int interruptNumber) override { SPIClassAVR::notUsingInterrupt(interruptNumber); }
+  void beginTransaction(SPISettings settings) override { SPIClassAVR::beginTransaction(settings); }
+  void endTransaction(void) override { SPIClassAVR::endTransaction(); }
+  void attachInterrupt() override { SPIClassAVR::attachInterrupt(); }
+  void detachInterrupt() override { SPIClassAVR::detachInterrupt(); }
+  void begin() override { SPIClassAVR::begin(); }
+  void end() override { SPIClassAVR::end(); }
+};
+
+SPIHardwareAdapter hardwareSPI;
+}
+
+SPIClassAVR::operator arduino::HardwareSPI&() const
+{
+  return hardwareSPI;
+}
