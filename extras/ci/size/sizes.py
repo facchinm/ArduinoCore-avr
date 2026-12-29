@@ -87,8 +87,10 @@ def compile_one(cli, cli_args, fqbn, sketch, build_root, retries=1):
 
 def compile_attempt(cli, cli_args, fqbn, sketch, build_root):
     build_path = tempfile.mkdtemp(prefix="b_", dir=build_root)
-    cmd = [cli] + cli_args + ["compile", "-b", fqbn, sketch, "--format", "json",
-                              "--build-path", build_path, "--warnings", "none"]
+    global_args, compile_args = cli_args
+    cmd = [cli] + global_args + ["compile", "-b", fqbn, sketch, "--format", "json",
+                                 "--build-path", build_path, "--warnings", "none"]
+    cmd += compile_args
     proc = subprocess.run(cmd, capture_output=True, text=True)
     try:
         data = json.loads(proc.stdout)
@@ -116,7 +118,8 @@ def compile_attempt(cli, cli_args, fqbn, sketch, build_root):
 
 def cmd_measure(args):
     root, boards, sketches = load_config(args.config)
-    cli_args = ["--config-file", args.cli_config] if args.cli_config else []
+    cli_args = (["--config-file", args.cli_config] if args.cli_config else [],
+                args.compile_arg or [])
     build_root = tempfile.mkdtemp(prefix="sizes_")
     jobs = []
     for b in boards:
@@ -250,6 +253,9 @@ def main():
     m.add_argument("--config", default=os.path.join(HERE, "config.json"))
     m.add_argument("--cli", default=os.environ.get("ARDUINO_CLI", "arduino-cli"))
     m.add_argument("--cli-config", help="arduino-cli --config-file")
+    m.add_argument("--compile-arg", action="append", metavar="ARG",
+                   help="extra arduino-cli compile argument (repeatable), e.g. "
+                        "--compile-arg=--build-property=compiler.path=/opt/avr-gcc/bin/")
     m.add_argument("--vendor", default="arduino", help="replaces {vendor} in FQBNs")
     m.add_argument("--label", default="")
     m.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 2)

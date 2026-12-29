@@ -40,5 +40,11 @@ Useful options: `measure --only-board uno --only-sketch String -j 8
 too), `--flash-tolerance N` / `--ram-tolerance N` (bytes) and the `-pct`
 variants. A failed build is retried once before being reported.
 
+`--compile-arg` (repeatable) passes extra arguments to `arduino-cli compile`,
+for instance to measure another toolchain against the default one:
+`--compile-arg=--build-property=compiler.path=/opt/avr-gcc-15/bin/`.
+arduino-cli caches the compiled core per board, not per compiler, so use a
+separate `--cli-config` (or clear the cache) when switching toolchains.
+
 The report starts with a per-board summary (min/max deltas), then lists every
 regression with the symbols that changed the most.
