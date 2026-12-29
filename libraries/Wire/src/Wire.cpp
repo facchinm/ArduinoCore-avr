@@ -376,3 +376,39 @@ void TwoWire::onRequest( void (*function)(void) )
 
 TwoWire Wire = TwoWire();
 
+// arduino::HardwareI2C adapter, see Wire.h ////////////////////////////////////
+
+namespace {
+class TwoWireHardwareI2C final : public arduino::HardwareI2C
+{
+  public:
+    void begin() override { Wire.begin(); }
+    void begin(uint8_t address) override { Wire.begin(address); }
+    void end() override { Wire.end(); }
+    void setClock(uint32_t freq) override { Wire.setClock(freq); }
+    void beginTransmission(uint8_t address) override { Wire.beginTransmission(address); }
+    uint8_t endTransmission(bool stopBit) override { return Wire.endTransmission((uint8_t)stopBit); }
+    uint8_t endTransmission(void) override { return Wire.endTransmission(); }
+    size_t requestFrom(uint8_t address, size_t len, bool stopBit) override {
+      return Wire.requestFrom(address, (uint8_t)(len > BUFFER_LENGTH ? BUFFER_LENGTH : len), (uint8_t)stopBit);
+    }
+    size_t requestFrom(uint8_t address, size_t len) override { return requestFrom(address, len, true); }
+    void onReceive(void (*cb)(int)) override { Wire.onReceive(cb); }
+    void onRequest(void (*cb)(void)) override { Wire.onRequest(cb); }
+
+    size_t write(uint8_t data) override { return Wire.write(data); }
+    size_t write(const uint8_t *data, size_t len) override { return Wire.write(data, len); }
+    using Print::write;
+    int available(void) override { return Wire.available(); }
+    int read(void) override { return Wire.read(); }
+    int peek(void) override { return Wire.peek(); }
+    void flush(void) override { Wire.flush(); }
+};
+}
+
+TwoWire::operator arduino::HardwareI2C&()
+{
+  // Function-local so that it is constructed (and linked) only when used
+  static TwoWireHardwareI2C hardwareI2C;
+  return hardwareI2C;
+}

@@ -25,6 +25,7 @@
 
 #include <inttypes.h>
 #include "Stream.h"
+#include <api/HardwareI2C.h>
 
 #define BUFFER_LENGTH 32
 
@@ -81,6 +82,15 @@ class TwoWire : public Stream
     inline size_t write(unsigned int n) { return write((uint8_t)n); }
     inline size_t write(int n) { return write((uint8_t)n); }
     using Print::write;
+
+    // TwoWire does not derive from arduino::HardwareI2C: the vtable would
+    // force every HardwareI2C method (and the whole TWI master code) to be
+    // linked into every sketch using Wire, even slave-only ones.
+    // Code written against the ArduinoCore-api can still use Wire through
+    // this conversion, e.g. "arduino::HardwareI2C &i2c = Wire;". The adapter
+    // is only linked in when used. Note that the adapter is a separate Stream
+    // object, so Stream settings such as setTimeout() are not shared.
+    operator arduino::HardwareI2C&();
 };
 
 extern TwoWire Wire;
