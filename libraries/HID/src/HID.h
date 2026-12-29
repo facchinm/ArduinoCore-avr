@@ -104,7 +104,7 @@ protected:
   uint8_t getShortName(char* name);
 
 private:
-  unsigned int epType[1];
+  uint8_t epType[1];
 
   HIDSubDescriptor* rootNode;
   uint16_t descriptorSize;

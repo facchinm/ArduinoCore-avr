@@ -338,7 +338,7 @@ int USB_Send(uint8_t ep, const void* d, int len)
 	return r;
 }
 
-uint16_t _initEndpoints[USB_ENDPOINTS] =
+unsigned int _initEndpoints[USB_ENDPOINTS] =
 {
 	0,                      // Control Endpoint
 
@@ -371,11 +371,11 @@ void InitEP(uint8_t index, uint8_t type, uint8_t size)
 static
 void InitEndpoints()
 {
-	for (uint8_t i = 1; i < sizeof(_initEndpoints) && _initEndpoints[i] != 0; i++)
+	for (uint8_t i = 1; i < sizeof(_initEndpoints)/sizeof(_initEndpoints[0]) && _initEndpoints[i] != 0; i++)
 	{
 		UENUM = i;
 		UECONX = (1<<EPEN);
-		UECFG0X = (uint8_t)_initEndpoints[i];
+		UECFG0X = _initEndpoints[i];
 #if USB_EP_SIZE == 16
 		UECFG1X = EP_SINGLE_16;
 #elif USB_EP_SIZE == 64
@@ -519,7 +519,6 @@ bool SendConfiguration(int maxlen)
 static
 bool SendDescriptor(USBSetup& setup)
 {
-	int ret;
 	uint8_t t = setup.wValueH;
 	if (USB_CONFIGURATION_DESCRIPTOR_TYPE == t)
 		return SendConfiguration(setup.wLength);

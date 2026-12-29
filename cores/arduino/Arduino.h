@@ -27,6 +27,8 @@
 #include <avr/interrupt.h>
 
 #ifdef __cplusplus
+using namespace arduino;
+
 extern "C"{
 #endif
 

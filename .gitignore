@@ -1,0 +1,5 @@
+# The ArduinoCore-api sources: a symlink to (or copy of) the api folder of
+# https://github.com/arduino/ArduinoCore-api
+/cores/arduino/api
+
+__pycache__/

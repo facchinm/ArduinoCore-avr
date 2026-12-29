@@ -62,7 +62,7 @@
   bool Serial3_available() __attribute__((weak));
 #endif
 
-void serialEventRun(void)
+void arduino::serialEventRun(void)
 {
 #if defined(HAVE_HWSERIAL0)
   if (Serial0_available && serialEvent && Serial0_available()) serialEvent();
