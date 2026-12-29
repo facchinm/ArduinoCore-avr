@@ -1,0 +1,14 @@
+{
+  "root": "../../..",
+  "sketches": [
+    "extras/ci/size/sketches/*",
+    "libraries/*/examples/*"
+  ],
+  "boards": [
+    {"fqbn": "{vendor}:avr:uno"},
+    {"fqbn": "{vendor}:avr:mega"},
+    {"fqbn": "{vendor}:avr:leonardo"},
+    {"fqbn": "{vendor}:avr:nano:cpu=atmega328old"},
+    {"fqbn": "{vendor}:avr:pro:cpu=8MHzatmega328"}
+  ]
+}

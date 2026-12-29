@@ -1,0 +1,105 @@
+name: Code Size
+
+# Compiles the sketches listed in extras/ci/size/config.json with the core of
+# the base branch and of the PR head, and fails if any of them got bigger
+# (flash or RAM) or stopped compiling. The report, with the symbols that grew,
+# goes to the job summary and to the "code-size" artifact.
+# A PR with the "size-increase-ok" label still gets the report, but an
+# accepted growth doesn't fail the job.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+    paths:
+      - ".github/workflows/code-size.ya?ml"
+      - "cores/**"
+      - "libraries/**"
+      - "variants/**"
+      - "extras/ci/size/**"
+      - "boards.txt"
+      - "platform.txt"
+  workflow_dispatch:
+    inputs:
+      base-ref:
+        description: Ref to compare against
+        default: master
+
+env:
+  # Architecture folder of this core: FQBNs are base:<ARCH>:* and head:<ARCH>:*
+  ARCH: avr
+  ARDUINOCORE_API_REPOSITORY: arduino/ArduinoCore-api
+  ARDUINOCORE_API_REF: master
+  # Allowed growth before the job fails (bytes)
+  FLASH_TOLERANCE: 0
+  RAM_TOLERANCE: 0
+
+jobs:
+  size:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout head
+        uses: actions/checkout@v7
+        with:
+          path: head
+
+      - name: Checkout base
+        uses: actions/checkout@v7
+        with:
+          path: base
+          ref: ${{ github.event.pull_request.base.sha || inputs.base-ref }}
+
+      - name: Checkout ArduinoCore-api
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.ARDUINOCORE_API_REPOSITORY }}
+          ref: ${{ env.ARDUINOCORE_API_REF }}
+          path: ArduinoCore-api
+
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install the platforms
+        run: |
+          # toolchain from Boards Manager
+          arduino-cli core update-index
+          arduino-cli core install "arduino:$ARCH"
+          # base and head as sketchbook platforms: base:$ARCH:* and head:$ARCH:*
+          mkdir -p "$HOME/Arduino/hardware/base" "$HOME/Arduino/hardware/head"
+          for side in base head; do
+            ln -s "$GITHUB_WORKSPACE/$side" "$HOME/Arduino/hardware/$side/$ARCH"
+            # only cores built on ArduinoCore-api get cores/arduino/api
+            if grep -q 'api/ArduinoAPI.h' "$side/cores/arduino/Arduino.h"; then
+              ln -s "$GITHUB_WORKSPACE/ArduinoCore-api/api" "$side/cores/arduino/api"
+            fi
+          done
+
+      - name: Measure base
+        run: python3 head/extras/ci/size/sizes.py measure --vendor base --label base -o base.json
+
+      - name: Measure head
+        run: python3 head/extras/ci/size/sizes.py measure --vendor head --label head -o head.json
+
+      - name: Compare
+        run: |
+          python3 head/extras/ci/size/sizes.py compare base.json head.json \
+            --flash-tolerance "$FLASH_TOLERANCE" --ram-tolerance "$RAM_TOLERANCE" \
+            --report size-report.md > /dev/null || status=$?
+          cat size-report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$status" ] && [ "$ACCEPTED" = "true" ]; then
+            echo "::warning::Code size grew, accepted by the size-increase-ok label"
+            exit 0
+          fi
+          exit ${status:-0}
+        env:
+          ACCEPTED: ${{ contains(github.event.pull_request.labels.*.name, 'size-increase-ok') }}
+
+      - name: Save reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: code-size
+          path: |
+            base.json
+            head.json
+            size-report.md
+          if-no-files-found: ignore
