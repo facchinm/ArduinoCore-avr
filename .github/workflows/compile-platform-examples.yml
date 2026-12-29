@@ -216,6 +216,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      # cores/arduino/api comes from the ArduinoCore-api repository
+      - name: Checkout ArduinoCore-api
+        uses: actions/checkout@v7
+        with:
+          repository: arduino/ArduinoCore-api
+          path: extras/ArduinoCore-api
+
+      - name: Add ArduinoCore-api to the core
+        run: |
+          cp -r extras/ArduinoCore-api/api cores/arduino/api
+          rm -rf extras/ArduinoCore-api
+
       - name: Compile examples
         uses: arduino/compile-sketches@v1
         with:
