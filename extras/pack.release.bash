@@ -26,7 +26,7 @@ THIS_SCRIPT_NAME=`basename $0`
 rm -f avr-$VERSION.tar.bz2
 
 cd ..
-tar --transform "s|$FOLDERNAME|$FOLDERNAME-$VERSION|g"  --exclude=extras/** --exclude=.git* --exclude=.idea -cjf avr-$VERSION.tar.bz2 $FOLDERNAME
+tar --transform "s|$FOLDERNAME|$FOLDERNAME-$VERSION|g"  --exclude=extras/** --exclude=.git* --exclude=.idea -cjhf avr-$VERSION.tar.bz2 $FOLDERNAME
 cd -
 
 mv ../avr-$VERSION.tar.bz2 .
