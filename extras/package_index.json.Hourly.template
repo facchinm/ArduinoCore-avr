@@ -55,7 +55,7 @@
             {
               "packager": "arduino",
               "name": "avrdude",
-              "version": "8.0.0-arduino1"
+              "version": "8.3.0-arduino1"
             },
             {
               "packager": "arduino",
